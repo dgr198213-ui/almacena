@@ -4,6 +4,9 @@ import PlanCanvas from "@/components/warehouse/PlanCanvas";
 import { solveLayout } from "../../../shared/warehouse/solver";
 import type { WarehouseInput } from "../../../shared/warehouse/types";
 import "@/styles/warehouse.css";
+import { useEffect } from "react";
+import ScenarioManagerDialog from "@/components/warehouse/ScenarioManagerDialog";
+import { createScenario, deleteScenario, duplicateScenario, getBrowserStorage, loadScenarioCollection, renameScenario, saveScenarioCollection, selectScenario, updateScenarioInput } from "@/lib/scenario-store";
 
 const DEMO: WarehouseInput = {
   building: { widthMm: 60_000, lengthMm: 100_000 },
@@ -30,11 +33,23 @@ function NumberField({ label, value, min = 0, max, step = 50, unit, onChange }: 
 }
 
 export default function Home() {
-  const [input, setInput] = useState<WarehouseInput>(DEMO);
+  const [initialLoad] = useState(() => loadScenarioCollection(getBrowserStorage(), DEMO));
+  const [scenarioStore, setScenarioStore] = useState(initialLoad.collection);
+  const [scenarioManagerOpen, setScenarioManagerOpen] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<"saved" | "error">("saved");
+  const activeScenario = scenarioStore.scenarios.find((scenario) => scenario.id === scenarioStore.activeScenarioId) ?? scenarioStore.scenarios[0];
+  const input = activeScenario.input;
+  useEffect(() => {
+    setSaveStatus(saveScenarioCollection(getBrowserStorage(), scenarioStore) ? "saved" : "error");
+  }, [scenarioStore]);
   const result = useMemo(() => solveLayout(input), [input]);
-  const updateBuilding = (key: "widthMm" | "lengthMm", value: number) => setInput((current) => ({ ...current, building: { ...current.building, [key]: value } }));
-  const updateRack = (key: keyof WarehouseInput["rack"], value: number) => setInput((current) => ({ ...current, rack: { ...current.rack, [key]: value } }));
-  const updateColumns = (key: keyof WarehouseInput["columns"], value: number) => setInput((current) => ({ ...current, columns: { ...current.columns, [key]: value } }));
+  const updateActiveInput = (update: (current: WarehouseInput) => WarehouseInput) => setScenarioStore((current) => {
+    const selected = current.scenarios.find((scenario) => scenario.id === current.activeScenarioId) ?? current.scenarios[0];
+    return selected ? updateScenarioInput(current, selected.id, update(selected.input)) : current;
+  });
+  const updateBuilding = (key: "widthMm" | "lengthMm", value: number) => updateActiveInput((current) => ({ ...current, building: { ...current.building, [key]: value } }));
+  const updateRack = (key: keyof WarehouseInput["rack"], value: number) => updateActiveInput((current) => ({ ...current, rack: { ...current.rack, [key]: value } }));
+  const updateColumns = (key: keyof WarehouseInput["columns"], value: number) => updateActiveInput((current) => ({ ...current, columns: { ...current.columns, [key]: value } }));
   const positionsText = new Intl.NumberFormat("es-ES").format(result.positions);
   const lostText = new Intl.NumberFormat("es-ES").format(result.lostPositions);
 
@@ -45,9 +60,9 @@ export default function Home() {
           <span className="brand-mark"><i /><i /><i /></span>
           <span>almacena<small>DISEÑO TÉCNICO</small></span>
         </a>
-        <div className="project-crumb"><span>Proyectos</span><b>/</b><strong>Nave de demostración</strong><ChevronDown size={15} /></div>
+        <div className="project-crumb"><span>Proyecto local</span><b>/</b><select className="scenario-select" aria-label="Escenario activo" value={activeScenario.id} onChange={(event) => setScenarioStore((current) => selectScenario(current, event.target.value))}>{scenarioStore.scenarios.map((scenario) => <option key={scenario.id} value={scenario.id}>{scenario.name}</option>)}</select><ChevronDown size={15} /></div>
         <div className="topbar-actions">
-          <span className="draft-pill"><i /> Borrador</span>
+          <span className={`draft-pill${saveStatus === "error" ? " is-error" : ""}`} role="status" title={saveStatus === "saved" ? "Guardado en este navegador" : "No se pudo guardar en este navegador"}><i /> {saveStatus === "saved" ? "Guardado local" : "No guardado"}</span>
           <button className="icon-button" aria-label="Ayuda" title="Ayuda"><CircleHelp size={17} /></button>
         </div>
       </header>
@@ -56,7 +71,7 @@ export default function Home() {
         <aside className="control-panel">
           <div className="panel-heading">
             <div><span className="eyebrow">EDITOR DE PLANTA</span><h1>Parámetros</h1></div>
-            <button className="reset-button" onClick={() => setInput(DEMO)} title="Restaurar nave de ejemplo"><RotateCcw size={15} /></button>
+            <button className="reset-button" onClick={() => updateActiveInput(() => DEMO)} title="Restaurar parámetros demo para este escenario"><RotateCcw size={15} /></button>
           </div>
           <section className="control-section">
             <h2><Warehouse size={16} /> Nave</h2>
@@ -85,8 +100,8 @@ export default function Home() {
 
         <section className="drawing-area">
           <div className="drawing-toolbar">
-            <div className="drawing-title"><span className="eyebrow">DISEÑO · ESCENARIO BASE</span><h2>Nave de demostración</h2><p>Plano conceptual · Unidades en milímetros</p></div>
-            <div className="drawing-tools"><span className="tool-chip"><Ruler size={15} /> Planta 2D</span><button className="toolbar-button" onClick={() => setInput(DEMO)}><ArrowDownToLine size={15} /> Cargar ejemplo</button></div>
+            <div className="drawing-title"><span className="eyebrow">PROYECTO LOCAL · ESCENARIO</span><h2>{activeScenario.name}</h2><p>Plano conceptual · Unidades en milímetros</p></div>
+            <div className="drawing-tools"><span className="tool-chip"><Ruler size={15} /> Planta 2D</span><button className="toolbar-button" onClick={() => setScenarioManagerOpen(true)}><Layers3 size={15} /> Escenarios · {scenarioStore.scenarios.length}</button><button className="toolbar-button" onClick={() => updateActiveInput(() => DEMO)}><ArrowDownToLine size={15} /> Cargar ejemplo</button></div>
           </div>
           <div className="canvas-frame"><PlanCanvas input={input} result={result} /></div>
           <div className="drawing-caption"><span><i className="status-dot" /> Cálculo local · motor v{result.engineVersion}</span><span>Vista esquemática, no apta para obra</span></div>
@@ -106,6 +121,17 @@ export default function Home() {
           <div className="engine-note">Motor determinista · rejilla de 50 mm</div>
         </aside>
       </main>
+      {scenarioManagerOpen && <ScenarioManagerDialog
+        scenarios={scenarioStore.scenarios}
+        activeScenarioId={scenarioStore.activeScenarioId}
+        storageWarning={initialLoad.warning}
+        onSelect={(id) => setScenarioStore((current) => selectScenario(current, id))}
+        onCreate={(name) => setScenarioStore((current) => createScenario(current, name, DEMO))}
+        onDuplicate={(id) => setScenarioStore((current) => duplicateScenario(current, id))}
+        onRename={(id, name) => setScenarioStore((current) => renameScenario(current, id, name))}
+        onDelete={(id) => setScenarioStore((current) => deleteScenario(current, id))}
+        onClose={() => setScenarioManagerOpen(false)}
+      />}
     </div>
   );
 }

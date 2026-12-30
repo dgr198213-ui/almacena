@@ -6,7 +6,7 @@ Prototipar un editor de planta para fabricantes e integradores de estanterías. 
 
 ## Prototipo estático actual
 
-La app muestra una nave rectangular de demostración y permite cambiar dimensiones, parámetros de rack, pasillo, niveles y retícula de columnas. El motor TypeScript recalcula posiciones físicas de forma determinista y explica interferencias y límites. Se ejecuta íntegramente en el navegador y no sincroniza datos entre dispositivos.
+La app muestra una nave rectangular de demostración y permite cambiar dimensiones, parámetros de rack, pasillo, niveles y retícula de columnas. El motor TypeScript recalcula posiciones físicas de forma determinista y explica interferencias y límites. Dentro de un proyecto local único, el usuario puede crear, seleccionar, duplicar, renombrar y eliminar escenarios; cada uno conserva sus propios parámetros y se guarda automáticamente en el almacenamiento local de ese navegador. No se sincroniza entre dispositivos.
 
 ## Alcance previsto para el MVP comercial
 
@@ -20,4 +20,4 @@ Túneles, DWG como función comprometida, extracción automática de PDF, IA, ti
 
 ## Límites actuales
 
-El editor usa geometría rectangular y una discretización de 50 mm. No tiene autenticación, servidor, base de datos, almacenamiento compartido, importación/exportación CAD, catálogo ni cotización. Sus resultados son preliminares y no aptos para obra.
+El editor usa geometría rectangular y una discretización de 50 mm. No gestiona varios proyectos ni usuarios, no sincroniza escenarios, y no tiene autenticación, servidor, base de datos, importación/exportación CAD, catálogo ni cotización. Si se borra el almacenamiento del navegador, se pierden los escenarios locales. Sus resultados son preliminares y no aptos para obra.

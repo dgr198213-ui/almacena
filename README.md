@@ -18,6 +18,6 @@ El sitio compilado queda en `dist/public/`. GitHub Actions publica ese directori
 
 ## Datos y limitaciones
 
-El prototipo no tiene cuentas, servidor ni base de datos. Los datos no se sincronizan entre usuarios ni dispositivos. La geometría demo no valida reglas de ingeniería, seguridad, incendios o permisos y no debe usarse como dimensionado de obra.
+El prototipo no tiene cuentas, servidor ni base de datos. Permite crear, seleccionar, duplicar, renombrar y eliminar escenarios, y comparar sus posiciones calculadas. Se guardan automáticamente en `localStorage` de este navegador/dispositivo; no se sincronizan y borrar los datos del navegador los elimina. El escenario base se conserva. La geometría demo no valida reglas de ingeniería, seguridad, incendios o permisos y no debe usarse como dimensionado de obra.
 
 Aún no incluye importación/exportación DXF/PDF, catálogo, BOM, tarifas ni ofertas.
