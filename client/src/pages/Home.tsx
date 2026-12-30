@@ -6,7 +6,7 @@ import type { WarehouseInput } from "../../../shared/warehouse/types";
 import "@/styles/warehouse.css";
 import ScenarioManagerDialog from "@/components/warehouse/ScenarioManagerDialog";
 import { createScenario, deleteScenario, duplicateScenario, getBrowserStorage, loadScenarioCollection, renameScenario, saveScenarioCollection, selectScenario, updateScenarioInput } from "@/lib/scenario-store";
-import { deletePdfBackground, loadPdfBackground, savePdfBackground, type PdfBackgroundRecord } from "@/lib/pdf-background-store";
+import { deletePdfBackground, getUsableAreaDimensions, loadPdfBackground, savePdfBackground, type PdfBackgroundRecord } from "@/lib/pdf-background-store";
 
 const PdfCalibrationDialog = lazy(() => import("@/components/warehouse/PdfCalibrationDialog"));
 
@@ -72,6 +72,16 @@ export default function Home() {
   const persistPdfBackground = async (record: PdfBackgroundRecord) => {
     await savePdfBackground(record);
     setPdfBackground(record);
+    if (record.usableArea) {
+      const dimensions = getUsableAreaDimensions(record.usableArea, record.calibration.mmPerPdfUnit);
+      if (dimensions) setScenarioStore((current) => ({
+        ...current,
+        scenarios: current.scenarios.map((scenario) => ({
+          ...scenario,
+          input: { ...scenario.input, building: dimensions },
+        })),
+      }));
+    }
   };
   const removePdfBackground = async () => {
     await deletePdfBackground();
@@ -102,6 +112,7 @@ export default function Home() {
             <h2><Warehouse size={16} /> Nave</h2>
             <NumberField label="Largo útil" value={input.building.lengthMm} min={5_000} max={300_000} step={1_000} unit="mm" onChange={(v) => updateBuilding("lengthMm", v)} />
             <NumberField label="Ancho útil" value={input.building.widthMm} min={5_000} max={300_000} step={1_000} unit="mm" onChange={(v) => updateBuilding("widthMm", v)} />
+            {pdfBackground?.usableArea && <p className="field-hint">Dimensiones obtenidas del área PDF y aplicadas a todos los escenarios; puedes ajustarlas por escenario.</p>}
           </section>
           <section className="control-section">
             <h2><Layers3 size={16} /> Estantería selectiva</h2>
@@ -128,8 +139,8 @@ export default function Home() {
             <div className="drawing-title"><span className="eyebrow">PROYECTO LOCAL · ESCENARIO</span><h2>{activeScenario.name}</h2><p>Plano conceptual · Unidades en milímetros</p></div>
             <div className="drawing-tools"><span className="tool-chip"><Ruler size={15} /> Planta 2D</span><button className={`toolbar-button${pdfBackground ? " is-active" : ""}`} disabled={pdfLoadStatus === "loading"} onClick={() => setPdfDialogOpen(true)}><FileText size={15} /> {pdfLoadStatus === "loading" ? "PDF…" : pdfBackground ? "PDF calibrado" : "Cargar PDF"}</button><button className="toolbar-button" onClick={() => setScenarioManagerOpen(true)}><Layers3 size={15} /> Escenarios · {scenarioStore.scenarios.length}</button><button className="toolbar-button" onClick={() => updateActiveInput(() => DEMO)}><ArrowDownToLine size={15} /> Cargar ejemplo</button></div>
           </div>
-          <div className="canvas-frame"><PlanCanvas input={input} result={result} /></div>
-          <div className="drawing-caption"><span><i className="status-dot" /> Cálculo local · motor v{result.engineVersion}</span><span>Vista esquemática, no apta para obra</span></div>
+          <div className="canvas-frame"><PlanCanvas input={input} result={result} pdfBackground={pdfBackground} /></div>
+          <div className="drawing-caption"><span><i className="status-dot" /> Cálculo local · motor v{result.engineVersion}</span><span>{pdfBackground?.usableArea ? "PDF calibrado · retícula de columnas parametrizada" : "Vista esquemática, no apta para obra"}</span></div>
         </section>
 
         <aside className="insight-panel" aria-live="polite">

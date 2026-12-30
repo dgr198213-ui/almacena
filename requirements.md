@@ -6,7 +6,7 @@ Prototipar un editor de planta para fabricantes e integradores de estanterías. 
 
 ## Prototipo estático actual
 
-La app muestra una nave rectangular de demostración y permite cambiar dimensiones, parámetros de rack, pasillo, niveles y retícula de columnas. El motor TypeScript recalcula posiciones físicas de forma determinista y explica interferencias y límites. Dentro de un proyecto local único, el usuario puede crear, seleccionar, duplicar, renombrar y eliminar escenarios; cada uno conserva sus propios parámetros y se guarda automáticamente en el almacenamiento local de ese navegador. El usuario también puede cargar la primera página de un PDF de referencia, marcar dos puntos de una cota conocida y guardar la calibración local del archivo. No se sincroniza entre dispositivos.
+La app muestra un editor local de nave y permite cambiar parámetros de rack, pasillo, niveles y retícula de columnas. El motor TypeScript recalcula posiciones físicas de forma determinista y explica interferencias y límites. Dentro de un proyecto local único, el usuario puede crear, seleccionar, duplicar, renombrar y eliminar escenarios; cada uno conserva sus parámetros y se guarda en el almacenamiento local. El usuario puede cargar la primera página de un PDF, calibrar una cota conocida, marcar dos esquinas opuestas del rectángulo útil y aplicar sus dimensiones a los escenarios. El trazado esquemático se superpone al PDF y el motor calcula capacidad dentro de ese rectángulo usando la retícula de columnas parametrizada existente. No se detectan columnas ni se sincroniza entre dispositivos.
 
 ## Alcance previsto para el MVP comercial
 
@@ -20,4 +20,4 @@ Túneles, DWG como función comprometida, extracción automática de PDF, IA, ti
 
 ## Límites actuales
 
-El editor usa geometría rectangular y una discretización de 50 mm. El PDF calibrado aún no modifica el motor ni actúa como fondo del trazado; no hay delimitación de perímetro/obstáculos, importación DXF, extracción automática ni exportación CAD. No gestiona varios proyectos ni usuarios, no sincroniza datos, y no tiene autenticación, servidor, base de datos, catálogo ni cotización. Limpiar los datos del navegador elimina escenarios y PDF local. Los resultados son preliminares y no aptos para obra.
+El editor y el solver siguen usando geometría rectangular y discretización de 50 mm. La huella del PDF es un rectángulo alineado a los ejes de la página; no admite perímetros irregulares, giro/rotación, detección o marcado individual de columnas/obstáculos, ni extracción automática. Las columnas siguen siendo una retícula parametrizada. Tampoco hay importación DXF, exportación CAD, varios proyectos/usuarios, sincronización, autenticación, servidor, base de datos, catálogo ni cotización. Limpiar los datos del navegador elimina escenarios y PDF local. Los resultados son preliminares y no aptos para obra.

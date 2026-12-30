@@ -10,6 +10,16 @@ export interface PdfCalibration {
   mmPerPdfUnit: number;
 }
 
+export interface PdfUsableArea {
+  pointA: PdfPoint;
+  pointB: PdfPoint;
+}
+
+export interface BuildingDimensionsMm {
+  lengthMm: number;
+  widthMm: number;
+}
+
 export interface PdfBackgroundRecord {
   fileName: string;
   fileSize: number;
@@ -17,6 +27,7 @@ export interface PdfBackgroundRecord {
   pageWidthPdfUnits: number;
   pageHeightPdfUnits: number;
   calibration: PdfCalibration;
+  usableArea?: PdfUsableArea;
   savedAt: string;
 }
 
@@ -34,6 +45,25 @@ export function calculatePdfCalibration(pointA: PdfPoint, pointB: PdfPoint, know
     pointB: { ...pointB },
     knownDistanceMm,
     mmPerPdfUnit: knownDistanceMm / distance,
+  };
+}
+
+export function getUsableAreaDimensions(area: PdfUsableArea, mmPerPdfUnit: number): BuildingDimensionsMm | null {
+  if (!Number.isFinite(mmPerPdfUnit) || mmPerPdfUnit <= 0) return null;
+  const lengthMm = Math.abs(area.pointB.x - area.pointA.x) * mmPerPdfUnit;
+  const widthMm = Math.abs(area.pointB.y - area.pointA.y) * mmPerPdfUnit;
+  if (!Number.isFinite(lengthMm) || !Number.isFinite(widthMm) || lengthMm <= 0 || widthMm <= 0) return null;
+  const snapToSolverGrid = (value: number) => Math.round(value / 50) * 50;
+  const dimensions = { lengthMm: snapToSolverGrid(lengthMm), widthMm: snapToSolverGrid(widthMm) };
+  if (dimensions.lengthMm < 5_000 || dimensions.widthMm < 5_000) return null;
+  if (dimensions.lengthMm > 300_000 || dimensions.widthMm > 300_000) return null;
+  return dimensions;
+}
+
+export function normalizePdfArea(area: PdfUsableArea): PdfUsableArea {
+  return {
+    pointA: { x: Math.min(area.pointA.x, area.pointB.x), y: Math.min(area.pointA.y, area.pointB.y) },
+    pointB: { x: Math.max(area.pointA.x, area.pointB.x), y: Math.max(area.pointA.y, area.pointB.y) },
   };
 }
 
