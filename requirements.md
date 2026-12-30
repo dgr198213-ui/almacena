@@ -1,30 +1,23 @@
-# Requisitos del producto — plataforma de almacenes
+# Requisitos del producto — Almacena
 
 ## Objetivo
 
-Ayudar a fabricantes e integradores de estanterías a pasar de un plano a una distribución selectiva revisable, con posiciones y materiales coherentes, y preparar una oferta desde la misma revisión.
+Prototipar un editor de planta para fabricantes e integradores de estanterías. El recorrido futuro del producto va de un plano a un trazado selectivo, un conteo, una BOM y una oferta basados en la misma revisión.
 
-## Alcance del MVP confirmado
+## Prototipo estático actual
 
-- Importar DXF y usar PDF como fondo calibrado manualmente; no extraer geometría automáticamente de PDF.
-- Definir perímetro, columnas, obstáculos y zonas excluidas.
+La app muestra una nave rectangular de demostración y permite cambiar dimensiones, parámetros de rack, pasillo, niveles y retícula de columnas. El motor TypeScript recalcula posiciones físicas de forma determinista y explica interferencias y límites. Se ejecuta íntegramente en el navegador y no sincroniza datos entre dispositivos.
+
+## Alcance previsto para el MVP comercial
+
+- Importar DXF y usar PDF como fondo calibrado manualmente, sin extracción automática.
+- Delimitar perímetro, columnas, obstáculos y zonas excluidas.
 - Diseñar estantería selectiva con niveles uniformes por escenario, un tipo de palé y una familia de fabricante validada.
-- Recalcular capacidad de forma determinista cuando cambien dimensiones, pasillo, retícula o restricciones.
-- Exportar plano preliminar PDF y DXF por capas.
-- Mantener revisiones trazables; una oferta emitida conserva trazado, catálogo, tarifa y versión del motor.
-- Una pieza requerida sin SKU o precio válido bloquea la emisión de la oferta.
+- Generar plano preliminar PDF y DXF por capas.
+- Derivar BOM, precios y ofertas desde una revisión trazable; artículos sin SKU o precio válido bloquean la emisión.
 
-## Primer corte de implementación
+Túneles, DWG como función comprometida, extracción automática de PDF, IA, tipologías drive-in/shuttle/cantilever, simulación, WMS, racks TI y cálculo estructural propio quedan fuera de ese MVP.
 
-Este corte valida el motor geométrico y la interacción antes de conectar archivos CAD y persistencia. Incluye un editor 2D con nave rectangular de demostración, retícula de columnas, parámetros de rack y cálculo local determinista. La vista de demostración no certifica un dimensionado ni reemplaza una validación de ingeniería.
+## Límites actuales
 
-## Fuera del MVP
-
-Túneles, DWG comprometido como función, extracción automática de PDF, asistente de IA, tipologías drive-in/shuttle/cantilever, simulación, conectores WMS, racks TI y cálculo estructural propio.
-
-## Criterios de salida
-
-- Casos controlados exactos y repetibles para trazado, conteo y BOM.
-- Validación de diez planos reales de tres empresas; cada diferencia frente al trazado de referencia se registra y aprueba.
-- p95 de recálculo ≤2 s en casos de hasta 2.000 posiciones. ≤100 ms es objetivo de interacción, no puerta inicial.
-- Piloto: reducir al menos 50 % la mediana del tiempo hasta el primer presupuesto revisado y convertir dos pilotos en suscripciones.
+El editor usa geometría rectangular y una discretización de 50 mm. No tiene autenticación, servidor, base de datos, almacenamiento compartido, importación/exportación CAD, catálogo ni cotización. Sus resultados son preliminares y no aptos para obra.

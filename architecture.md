@@ -1,33 +1,22 @@
-# Arquitectura y diseño
+# Arquitectura estática de Almacena
 
-## Dirección de diseño
+## Diseño
 
-Alternativas consideradas: **estudio de delineación industrial** (0,08), tablero logístico de alto contraste (0,05) y herramienta de taller minimalista (0,07). Se elige el estudio de delineación industrial: interfaz clara, precisa y orientada a geometría, con superficies cálidas y acentos de seguridad naranja.
+Almacena usa una dirección visual de estudio de delineación industrial: fondo claro, medidas legibles, retícula fina y naranja de señalización para destacar racks y acciones. La composición deja el plano en el centro, parámetros a la izquierda y capacidad a la derecha.
 
-- **Movimiento:** software de delineación técnica contemporánea, no una imitación de CAD pesado.
-- **Principios:** medidas legibles; controles directos; cambios y restricciones visibles; jerarquía visual para diferenciar trazado, obstáculos y capacidad.
-- **Color:** fondo marfil técnico y tinta azul carbón; naranja para racks y acciones; rojo reservado para bloqueos.
-- **Composición:** espacio de trabajo central amplio, panel de parámetros a la izquierda y resumen de capacidad a la derecha.
-- **Elementos distintivos:** retícula fina del plano; racks en naranja; columnas en grafito con halo de interferencia.
-- **Interacción:** cada cambio de parámetro actualiza el resultado y explica pérdidas o restricciones.
-- **Movimiento:** transiciones breves de cifras y paneles; sin animación decorativa.
-- **Tipografía:** sistema sans legible para controles y números tabulares para dimensiones/capacidad.
-- **Marca:** “Almacena”, el espacio técnico donde el trazado y la oferta comparten una misma revisión. Personalidad: precisa, sobria, colaborativa.
-- **Voz:** directa y técnica. Ejemplos: “La retícula limita la capacidad en esta zona.” / “Esta revisión aún requiere validación técnica.”
-- **Símbolo:** una A geométrica formada por dos pórticos de rack y un pasillo central.
-- **Color de marca:** naranja señalización, usado solo en trazado activo y acciones principales.
+## Estructura
 
-## Componentes
+- React y TypeScript presentan el editor; Vite compila el sitio estático.
+- `shared/warehouse/` contiene tipos y motor geométrico puro, sin acceso a red, base de datos o identidad.
+- El plano se dibuja en SVG escalable. El motor busca bancos de racks simples y dobles en una rejilla de 50 mm y calcula las pérdidas de módulos que interfieren con columnas.
+- GitHub Actions ejecuta pruebas, compila el frontend y publica `dist/public/` mediante GitHub Pages.
 
-- Aplicación web React + TypeScript del starter `web-db-user`.
-- Motor geométrico como módulo TypeScript puro, independiente de React y persistencia; el primer corte corre en el cliente y sus pruebas se ejecutan con Vitest.
-- Vista de planta SVG escalable; 3D queda para una etapa posterior del MVP.
-- Backend Express/tRPC y MySQL/Drizzle disponibles para persistir proyectos y revisiones en la siguiente etapa. No se escriben filas reales durante las pruebas iniciales.
-- Importación/exportación DXF mediante un módulo aislado posterior; PDF calibrado manualmente sin extracción geométrica.
-- Rutas primarias estables declaradas en `public/manus-routes.json`.
+## Alcance y datos
 
-## Modelo y restricciones iniciales
+La primera entrega funciona en el navegador con una nave rectangular de demostración. Los cambios viven en el estado de la página y no se sincronizan. No hay cuentas, servidor, API ni base de datos.
 
-Las dimensiones se representan en milímetros enteros. El motor coloca bandas de rack simple o doble sobre una rejilla de 50 mm y busca la capacidad máxima reproducible para una nave rectangular. Una columna que intersecta la banda de almacenamiento invalida el módulo de palé afectado en esa cara. Es una aproximación para validar el flujo; requiere contrastarse con planos y reglas aprobadas antes de cotizar.
+El prototipo solo estima posiciones físicas. No importa aún DXF/PDF, ni calcula BOM, precios u ofertas. No valida holguras normativas, estructura, incendios, túneles ni flujos operativos. Los resultados no sirven como dimensionado de obra.
 
-El primer corte no modela holguras de seguridad, cálculo estructural, normativa contra incendios, túneles ni validación del flujo operativo. Los avisos explican estas limitaciones y el estado de demostración.
+## Despliegue
+
+El build de Actions emplea la base `/almacena/` para el dominio de proyecto de GitHub Pages; el desarrollo local usa `/`. No se incluyen credenciales ni secretos en el frontend.

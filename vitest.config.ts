@@ -1,21 +1,20 @@
 import { defineConfig } from "vitest/config";
-import path from "path";
+import path from "node:path";
 import react from "@vitejs/plugin-react";
 
-const templateRoot = path.resolve(import.meta.dirname);
+const projectRoot = path.resolve(import.meta.dirname);
 
 export default defineConfig({
-  root: templateRoot,
+  root: projectRoot,
   plugins: [react()],
   resolve: {
     alias: {
-      "@": path.resolve(templateRoot, "client", "src"),
-      "@shared": path.resolve(templateRoot, "shared"),
-      "@assets": path.resolve(templateRoot, "attached_assets"),
+      "@": path.resolve(projectRoot, "client", "src"),
+      "@shared": path.resolve(projectRoot, "shared"),
     },
   },
   test: {
     environment: "node",
-    include: ["server/**/*.test.ts", "server/**/*.spec.ts", "shared/**/*.test.ts"],
+    include: ["shared/**/*.test.ts"],
   },
 });

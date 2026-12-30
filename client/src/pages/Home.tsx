@@ -41,7 +41,7 @@ export default function Home() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="Almacena, inicio">
+        <a className="brand" href={import.meta.env.BASE_URL} aria-label="Almacena, inicio">
           <span className="brand-mark"><i /><i /><i /></span>
           <span>almacena<small>DISEÑO TÉCNICO</small></span>
         </a>

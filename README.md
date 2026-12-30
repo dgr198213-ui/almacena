@@ -1,14 +1,23 @@
-# Plataforma de diseño y cotización de almacenes
+# Almacena — editor preliminar de almacenes
 
-React / Express / tRPC / Drizzle starter, adapted from the Sandbox web-db-user template.
+Prototipo web para explorar distribuciones de estantería selectiva en una nave rectangular. Los parámetros se editan en el navegador y el motor determinista estima posiciones físicas.
 
-- `pnpm dev`: development server; honors `PORT` (default 3000).
-- `pnpm build` / `pnpm start`: build and serve `dist/index.js` and `dist/public/`.
-- `pnpm db:migrate`: apply checked-in migrations. `pnpm db:push`: generate and apply new schema changes.
-- `pnpm check` / `pnpm test`: types and application tests.
+## Desarrollo
 
-Start with the Webdev skill's default-template guide. Platform login, storage, payments and service contracts live in its shared references; read the relevant capability before extending its helper.
+Requisitos: Node.js 22 o posterior y pnpm 10.18.0.
 
-`server/_core/publicConfig.ts` exposes only named public runtime values. Private keys stay server-side. The platform serves managed `/manus-storage/` assets; the application does not register a second proxy.
+```sh
+pnpm install
+pnpm dev
+pnpm check
+pnpm test
+pnpm build
+```
 
-Platform configuration is readable and editable through `webdev.config`. Default settings are initial values, not enforced constraints. The agent may modify the files, commands and configuration or follow the flexible guide for another stack.
+El sitio compilado queda en `dist/public/`. GitHub Actions publica ese directorio en GitHub Pages al actualizar `main`.
+
+## Datos y limitaciones
+
+El prototipo no tiene cuentas, servidor ni base de datos. Los datos no se sincronizan entre usuarios ni dispositivos. La geometría demo no valida reglas de ingeniería, seguridad, incendios o permisos y no debe usarse como dimensionado de obra.
+
+Aún no incluye importación/exportación DXF/PDF, catálogo, BOM, tarifas ni ofertas.
