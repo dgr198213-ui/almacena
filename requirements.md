@@ -6,7 +6,7 @@ Prototipar un editor de planta para fabricantes e integradores de estanterías. 
 
 ## Prototipo estático actual
 
-La app muestra una nave rectangular de demostración y permite cambiar dimensiones, parámetros de rack, pasillo, niveles y retícula de columnas. El motor TypeScript recalcula posiciones físicas de forma determinista y explica interferencias y límites. Dentro de un proyecto local único, el usuario puede crear, seleccionar, duplicar, renombrar y eliminar escenarios; cada uno conserva sus propios parámetros y se guarda automáticamente en el almacenamiento local de ese navegador. No se sincroniza entre dispositivos.
+La app muestra una nave rectangular de demostración y permite cambiar dimensiones, parámetros de rack, pasillo, niveles y retícula de columnas. El motor TypeScript recalcula posiciones físicas de forma determinista y explica interferencias y límites. Dentro de un proyecto local único, el usuario puede crear, seleccionar, duplicar, renombrar y eliminar escenarios; cada uno conserva sus propios parámetros y se guarda automáticamente en el almacenamiento local de ese navegador. El usuario también puede cargar la primera página de un PDF de referencia, marcar dos puntos de una cota conocida y guardar la calibración local del archivo. No se sincroniza entre dispositivos.
 
 ## Alcance previsto para el MVP comercial
 
@@ -20,4 +20,4 @@ Túneles, DWG como función comprometida, extracción automática de PDF, IA, ti
 
 ## Límites actuales
 
-El editor usa geometría rectangular y una discretización de 50 mm. No gestiona varios proyectos ni usuarios, no sincroniza escenarios, y no tiene autenticación, servidor, base de datos, importación/exportación CAD, catálogo ni cotización. Si se borra el almacenamiento del navegador, se pierden los escenarios locales. Sus resultados son preliminares y no aptos para obra.
+El editor usa geometría rectangular y una discretización de 50 mm. El PDF calibrado aún no modifica el motor ni actúa como fondo del trazado; no hay delimitación de perímetro/obstáculos, importación DXF, extracción automática ni exportación CAD. No gestiona varios proyectos ni usuarios, no sincroniza datos, y no tiene autenticación, servidor, base de datos, catálogo ni cotización. Limpiar los datos del navegador elimina escenarios y PDF local. Los resultados son preliminares y no aptos para obra.

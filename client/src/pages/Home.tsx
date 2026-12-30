@@ -1,12 +1,14 @@
-import { useMemo, useState } from "react";
-import { AlertTriangle, ArrowDownToLine, ChevronDown, CircleHelp, Columns3, Layers3, RotateCcw, Ruler, Warehouse } from "lucide-react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { AlertTriangle, ArrowDownToLine, ChevronDown, CircleHelp, Columns3, FileText, Layers3, RotateCcw, Ruler, Warehouse } from "lucide-react";
 import PlanCanvas from "@/components/warehouse/PlanCanvas";
 import { solveLayout } from "../../../shared/warehouse/solver";
 import type { WarehouseInput } from "../../../shared/warehouse/types";
 import "@/styles/warehouse.css";
-import { useEffect } from "react";
 import ScenarioManagerDialog from "@/components/warehouse/ScenarioManagerDialog";
 import { createScenario, deleteScenario, duplicateScenario, getBrowserStorage, loadScenarioCollection, renameScenario, saveScenarioCollection, selectScenario, updateScenarioInput } from "@/lib/scenario-store";
+import { deletePdfBackground, loadPdfBackground, savePdfBackground, type PdfBackgroundRecord } from "@/lib/pdf-background-store";
+
+const PdfCalibrationDialog = lazy(() => import("@/components/warehouse/PdfCalibrationDialog"));
 
 const DEMO: WarehouseInput = {
   building: { widthMm: 60_000, lengthMm: 100_000 },
@@ -36,12 +38,27 @@ export default function Home() {
   const [initialLoad] = useState(() => loadScenarioCollection(getBrowserStorage(), DEMO));
   const [scenarioStore, setScenarioStore] = useState(initialLoad.collection);
   const [scenarioManagerOpen, setScenarioManagerOpen] = useState(false);
+  const [pdfDialogOpen, setPdfDialogOpen] = useState(false);
+  const [pdfBackground, setPdfBackground] = useState<PdfBackgroundRecord | null>(null);
+  const [pdfLoadStatus, setPdfLoadStatus] = useState<"loading" | "ready" | "error">("loading");
   const [saveStatus, setSaveStatus] = useState<"saved" | "error">("saved");
   const activeScenario = scenarioStore.scenarios.find((scenario) => scenario.id === scenarioStore.activeScenarioId) ?? scenarioStore.scenarios[0];
   const input = activeScenario.input;
   useEffect(() => {
     setSaveStatus(saveScenarioCollection(getBrowserStorage(), scenarioStore) ? "saved" : "error");
   }, [scenarioStore]);
+  useEffect(() => {
+    let active = true;
+    void loadPdfBackground().then((record) => {
+      if (!active) return;
+      setPdfBackground(record);
+      setPdfLoadStatus("ready");
+    }).catch(() => {
+      if (!active) return;
+      setPdfLoadStatus("error");
+    });
+    return () => { active = false; };
+  }, []);
   const result = useMemo(() => solveLayout(input), [input]);
   const updateActiveInput = (update: (current: WarehouseInput) => WarehouseInput) => setScenarioStore((current) => {
     const selected = current.scenarios.find((scenario) => scenario.id === current.activeScenarioId) ?? current.scenarios[0];
@@ -52,6 +69,14 @@ export default function Home() {
   const updateColumns = (key: keyof WarehouseInput["columns"], value: number) => updateActiveInput((current) => ({ ...current, columns: { ...current.columns, [key]: value } }));
   const positionsText = new Intl.NumberFormat("es-ES").format(result.positions);
   const lostText = new Intl.NumberFormat("es-ES").format(result.lostPositions);
+  const persistPdfBackground = async (record: PdfBackgroundRecord) => {
+    await savePdfBackground(record);
+    setPdfBackground(record);
+  };
+  const removePdfBackground = async () => {
+    await deletePdfBackground();
+    setPdfBackground(null);
+  };
 
   return (
     <div className="app-shell">
@@ -101,7 +126,7 @@ export default function Home() {
         <section className="drawing-area">
           <div className="drawing-toolbar">
             <div className="drawing-title"><span className="eyebrow">PROYECTO LOCAL · ESCENARIO</span><h2>{activeScenario.name}</h2><p>Plano conceptual · Unidades en milímetros</p></div>
-            <div className="drawing-tools"><span className="tool-chip"><Ruler size={15} /> Planta 2D</span><button className="toolbar-button" onClick={() => setScenarioManagerOpen(true)}><Layers3 size={15} /> Escenarios · {scenarioStore.scenarios.length}</button><button className="toolbar-button" onClick={() => updateActiveInput(() => DEMO)}><ArrowDownToLine size={15} /> Cargar ejemplo</button></div>
+            <div className="drawing-tools"><span className="tool-chip"><Ruler size={15} /> Planta 2D</span><button className={`toolbar-button${pdfBackground ? " is-active" : ""}`} disabled={pdfLoadStatus === "loading"} onClick={() => setPdfDialogOpen(true)}><FileText size={15} /> {pdfLoadStatus === "loading" ? "PDF…" : pdfBackground ? "PDF calibrado" : "Cargar PDF"}</button><button className="toolbar-button" onClick={() => setScenarioManagerOpen(true)}><Layers3 size={15} /> Escenarios · {scenarioStore.scenarios.length}</button><button className="toolbar-button" onClick={() => updateActiveInput(() => DEMO)}><ArrowDownToLine size={15} /> Cargar ejemplo</button></div>
           </div>
           <div className="canvas-frame"><PlanCanvas input={input} result={result} /></div>
           <div className="drawing-caption"><span><i className="status-dot" /> Cálculo local · motor v{result.engineVersion}</span><span>Vista esquemática, no apta para obra</span></div>
@@ -132,6 +157,14 @@ export default function Home() {
         onDelete={(id) => setScenarioStore((current) => deleteScenario(current, id))}
         onClose={() => setScenarioManagerOpen(false)}
       />}
+      {pdfDialogOpen && pdfLoadStatus !== "loading" && <Suspense fallback={<div className="pdf-modal-backdrop"><p className="pdf-dialog-loading">Cargando herramientas PDF…</p></div>}>
+        <PdfCalibrationDialog
+          initialPdf={pdfBackground}
+          onSave={persistPdfBackground}
+          onDelete={removePdfBackground}
+          onClose={() => setPdfDialogOpen(false)}
+        />
+      </Suspense>}
     </div>
   );
 }
